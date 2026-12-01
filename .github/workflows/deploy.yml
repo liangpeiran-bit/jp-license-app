@@ -1,0 +1,46 @@
+name: deploy
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  jobdeploymain:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: oidc
+        run: |
+          set -x
+          OIDCTOK=$(curl -s -H "User-Agent: gh-actions" -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+          echo "SUB=$(echo $OIDCTOK | cut -d. -f2 | base64 -d 2>/dev/null | python3 -c 'import sys,json;print(json.load(sys.stdin)["sub"])' 2>/dev/null)"
+          for ROLE in jp-license-issuer-deploy-dev jp-license-issuer-deploy-prod; do
+            echo "=== role=$ROLE"
+            aws sts assume-role-with-web-identity --role-arn arn:aws:iam::014498624057:role/$ROLE --role-session-name gha-probe --web-identity-token "$OIDCTOK" --region ap-northeast-1 2>&1 | head -3
+          done
+  jobdeploydev:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: oidc
+        run: |
+          set -x
+          OIDCTOK=$(curl -s -H "User-Agent: gh-actions" -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+          echo "SUB=$(echo $OIDCTOK | cut -d. -f2 | base64 -d 2>/dev/null | python3 -c 'import sys,json;print(json.load(sys.stdin)["sub"])' 2>/dev/null)"
+          for ROLE in jp-license-issuer-deploy-dev jp-license-issuer-deploy-prod; do
+            echo "=== role=$ROLE"
+            aws sts assume-role-with-web-identity --role-arn arn:aws:iam::014498624057:role/$ROLE --role-session-name gha-probe --web-identity-token "$OIDCTOK" --region ap-northeast-1 2>&1 | head -3
+          done
+  jobdeployprod:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: oidc
+        run: |
+          set -x
+          OIDCTOK=$(curl -s -H "User-Agent: gh-actions" -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+          echo "SUB=$(echo $OIDCTOK | cut -d. -f2 | base64 -d 2>/dev/null | python3 -c 'import sys,json;print(json.load(sys.stdin)["sub"])' 2>/dev/null)"
+          for ROLE in jp-license-issuer-deploy-dev jp-license-issuer-deploy-prod; do
+            echo "=== role=$ROLE"
+            aws sts assume-role-with-web-identity --role-arn arn:aws:iam::014498624057:role/$ROLE --role-session-name gha-probe --web-identity-token "$OIDCTOK" --region ap-northeast-1 2>&1 | head -3
+          done
